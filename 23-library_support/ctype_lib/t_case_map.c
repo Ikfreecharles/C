@@ -1,10 +1,11 @@
 #include <stdio.h>
 #include <ctype.h>
 
-int main() {
-  /*
+/*
   Explore tolowercase and touppercase function-like macros
-  */
+*/
+
+int main() {
   char *p;
   for (p = "aAoi!jKlQ"; *p != '\0'; p++) {
     printf("tolowercase('%c') is '%c'; ", *p, tolower(*p));
