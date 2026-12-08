@@ -1,0 +1,51 @@
+Illustration 1 uses a R-type instruction (using figure 4.19)
+6:0 - OPcode
+11:7 - rd
+14:12 - funct3
+19:15 - rs1
+24:20 - rs2
+31:25 - funct7
+
+Assume:
+  - rs1 value is x1
+  - rs2 value is x2
+  - rs3 value is x3
+
+Instruction:
+  add x1, x2, x3
+  add x1, x2, immediate
+
+
+Illustration 2 uses an I-type instruction
+6:0 - OPcode
+11:7 - rd
+14:12 - funct3
+19:15 - rs1
+31:20 - immediate
+
+** Illustration 1 process **
+1. PC forwards the current address to 3 destinations:
+  - the Instruction Memory (x1000 -> Instruction memory)
+  - as first operand to the Add ALU ALUi, which calculates the next address PC+4 (x1000 -> ALU)
+  - as the first operand to the add ALU ALUo, which calculates the branch address
+2. Instruction memory fetches the instruction from the address traversing through the various caches as necessary. Then forwards the instruction in whole and parts to various destinations:
+  - Imm Gen (31:0)
+  - Control unit (6:0)
+  - Register file (* 19:15, * 24:20, * 11:7)
+3. Imm Gen forwards the instruction to 2 destinations:
+  - immediate as the second operand to the Add ALU ALUo, which calculates the branch address
+  - funct7 and funct3 to the ALU control (30, 14:12)
+4. Control unit sends the control signal to the following components:
+  - Register file
+    + RegWrite signal
+  - Register file-ALU MULTIPLEXOR
+    - ALUSrc signal (selects the second operand for the ALU from the register output or the Imm Gen)
+  - ALU Control
+    + ALUOp signal (signal what operation ALU should perform)
+  - Data Memory
+    + MemWrite signal
+    + MemRead signal
+  - Data Memory MULTIPLEXOR
+    + MemtoReg signal (selects between Data memory read data and ALU output data which will be the write data for the Register file)
+  - PC MULTIPLEXOR AND logic
+    + as the first operand to the and logic which evaluates to the PCSrc signal (selects betwen ALUi and ALUo). The second operand comes from the ALU zero output.
